@@ -36,7 +36,7 @@ def test_blank_input_does_not_create_record(tmp_path):
 def test_replace_failure_preserves_record(tmp_path):
     record=tmp_path/'record.json';MetricsRecord({'Accuracy':92}).save_json(record)
     before=record.read_bytes()
-    with patch('team.insert_into_record_tool.insert_into_record.os.replace',side_effect=OSError('disk error')):
+    with patch('team.insert_into_record_tool.record_storage.storage.os.replace',side_effect=OSError('disk error')):
         with pytest.raises(OSError): update_record_file(record,'Accuracy',93)
     assert record.read_bytes()==before
     assert list(tmp_path.iterdir())==[record]
@@ -44,7 +44,7 @@ def test_replace_failure_preserves_record(tmp_path):
 
 def test_serialization_failure_preserves_record(tmp_path):
     record=tmp_path/'record.json';MetricsRecord({'Accuracy':92}).save_json(record)
-    with patch('team.insert_into_record_tool.insert_into_record.json.dumps',side_effect=ValueError('bad serialization')):
+    with patch('team.insert_into_record_tool.record_storage.storage.json.dumps',side_effect=ValueError('bad serialization')):
         with pytest.raises(ValueError):update_record_file(record,'Accuracy',93)
     assert MetricsRecord.load_json(record).record=={'Accuracy':92}
 

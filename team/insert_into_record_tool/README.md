@@ -32,14 +32,45 @@ team/
 └── insert_into_record_tool/
     ├── __init__.py
     ├── insert_into_record.py
+    ├── record_validator/
+    │   ├── __init__.py
+    │   └── validation.py
+    ├── record_storage/
+    │   ├── __init__.py
+    │   └── storage.py
+    ├── record_updater/
+    │   ├── __init__.py
+    │   └── records.py
+    ├── __main__.py
     ├── langchain_tool.py
     ├── README.md
     └── tests/
         ├── test_insert_into_record.py
+        ├── test_components.py
         └── test_langchain_tool.py
 ```
 
 The repository root also contains a local `metrics_record.json` file when a sample or active metrics record has been created. This file is ignored by Git.
+
+### Component responsibilities
+
+- `record_validator/validation.py`: `validate_metric`, `validate_value`, and `validate_record`
+  check names, finite numeric values, and record structure. Initial records may
+  contain `None`; updates require a number. Validating a record returns a copy.
+- `record_storage/storage.py`: `read_json` reads JSON data; `write_json` serializes it and saves
+  through a temporary file. Replacement is atomic, and ordinary saves refuse
+  to overwrite an existing file. The record layer validates loaded data.
+- `record_updater/records.py`: `MetricsRecord` updates existing entries and delegates checking
+  and file operations to those components. `update_record_file` coordinates
+  load, update, and save for the chosen file.
+- `insert_into_record.py`: compatibility imports for the original module path.
+- `langchain_tool.py`: agent-facing read/update tools bound to the selected file,
+  plus the existing default-file compatibility tool.
+- `__main__.py`: command-line arguments and JSON output.
+
+Each component is a subpackage with explicit exports, following the extractor's component-folder layout. These are internal components of one record-updater package. The public imports
+`from team.insert_into_record_tool import MetricsRecord, update_record_file`
+and the original `insert_into_record` module imports continue to work.
 
 ## Requirements
 
@@ -199,8 +230,9 @@ The tool uses the original record-management implementation rather than duplicat
 
 ### LangChain tool registration
 
-`build_agent(record_path)` registers `show_current_record` and `update_metric`
-for one explicitly selected JSON record, alongside `list_reproduction_scripts`.
+`build_agent(record_path)` registers `show_current_record`, `update_metric`,
+and `initialize_current_record` for one explicitly selected JSON record,
+alongside `list_reproduction_scripts` and `find_eval_metrics`.
 The record path is selected by the caller, not by model tool arguments.
 The original `update_metric_record` wrapper remains available for direct calls
 using `metrics_record.json` at the repository root.
@@ -266,7 +298,7 @@ Run the agent from the repository root:
 python -m team.agent.basic_agent --record metrics_record.json --prompt "Show the current record, update F1 to 0.91, then show the saved record"
 ```
 
-Without `--record`, only the reproduction listing tool is exposed. Importing the
+Without `--record`, the reproduction listing and paper-metric extraction tools are exposed. Importing the
 agent module does not invoke Ollama. Values in this example are illustrative.
 
 ## Testing
@@ -279,6 +311,17 @@ Run the tests from the repository root:
 python -m unittest discover -s team/insert_into_record_tool/tests -v
 python -m unittest discover -s team/agent/tests -v
 ```
+
+To run the updater, initializer, agent, and pipeline regression tests together:
+
+```bash
+.venv/bin/python -m pytest team/insert_into_record_tool/tests team/initialize_metrics_record_tool/tests team/agent/tests team/tests -q
+```
+
+Component tests also check original import compatibility, independent record
+copies, failed serialization, temporary-file cleanup, failed disk operations,
+and preserving the destination when an overwrite is refused. Agent graph tests
+use a scripted model; passing them is not evidence of live model performance.
 
 The suites cover core persistence, both LangChain interfaces, and the complete agent graph:
 
@@ -319,7 +362,8 @@ Separate manual testing is used to confirm that Qwen can select and invoke the t
 - Each agent instance uses one explicitly selected JSON record.
 - Updates are stored in memory until saved.
 - The tool validates numerical values but does not independently verify their scientific accuracy.
-- JSON storage does not support concurrent updates or atomic file replacement.
+- JSON saves use atomic file creation/replacement. Concurrent read-modify-write
+  updates are not locked and can overwrite one another's changes.
 - The live agent requires Ollama and an available local Qwen model.
 - The demonstration is not yet an interactive user interface.
 - The current workflow does not automatically reproduce ML experiments.
@@ -331,10 +375,10 @@ The core record updater and initial LangChain integration have been implemented.
 Potential future improvements include:
 
 1. Supporting concurrent updates to multiple records.
-2. Connecting the paper-metric initializer directly to the agent workflow.
+2. Testing the existing paper-initialization agent connection with live models.
 3. Tracking metric provenance, including the source paper, table, method, and experiment.
 4. Evaluating tool selection with live models; automated graph tests use a scripted model.
-5. Improving persistence safety with atomic file writes and concurrency handling.
+5. Adding locking or another strategy for concurrent updates.
 6. Adding a conversational interface beyond the command-line prompt.
 
 ## Team Workflow
