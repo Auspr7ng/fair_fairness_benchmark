@@ -1,0 +1,407 @@
+{
+  "repo_commit": "c50a74120735f321a7f273b506a426e59cd51ecd",
+  "papers": [
+    {
+      "pdf": "01_certified_watermarks.pdf",
+      "pdf_reader": {
+        "pages": 16,
+        "text_chars": 54698,
+        "extracted_tables": 10
+      },
+      "section_splitter": {
+        "section_count": 8,
+        "kinds": {
+          "other": 1,
+          "method": 3,
+          "related_work": 1,
+          "results": 2,
+          "conclusion": 1
+        },
+        "tagged_tables": 10
+      },
+      "section_selector": {
+        "llm_text_chars": 13380
+      },
+      "metric_matcher": {
+        "mentions": 28,
+        "unique_names": [
+          "Accuracy",
+          "Certified Radius"
+        ]
+      },
+      "metric_ranker": {
+        "top_five": [
+          {
+            "name": "Accuracy",
+            "score": 117,
+            "reported": true
+          },
+          {
+            "name": "Certified Radius",
+            "score": 12,
+            "reported": true
+          }
+        ]
+      },
+      "metric_selector": {
+        "source": "dictionary",
+        "names": [
+          "Accuracy",
+          "Certified Radius"
+        ]
+      },
+      "metric_extractor": {
+        "names": [
+          "Accuracy",
+          "Certified Radius"
+        ]
+      },
+      "initialize_metrics_record": {
+        "Accuracy": 75.0,
+        "Certified Radius": null
+      },
+      "paper_pipeline": {
+        "source": "supplied",
+        "unresolved": [
+          "Certified Radius"
+        ]
+      },
+      "checks": {
+        "reader_has_text": true,
+        "splitter_has_sections": true,
+        "selector_has_text": true,
+        "extractor_matches_selector": true,
+        "pipeline_matches_initializer": true,
+        "agent_initializer_matches_core": true,
+        "show_current_record_matches": true
+      }
+    },
+    {
+      "pdf": "02_deeplift.pdf",
+      "pdf_reader": {
+        "pages": 9,
+        "text_chars": 39582,
+        "extracted_tables": 0
+      },
+      "section_splitter": {
+        "section_count": 4,
+        "kinds": {
+          "other": 1,
+          "related_work": 1,
+          "results": 1,
+          "conclusion": 1
+        },
+        "tagged_tables": 0
+      },
+      "section_selector": {
+        "llm_text_chars": 8272
+      },
+      "metric_matcher": {
+        "mentions": 1,
+        "unique_names": [
+          "Accuracy"
+        ]
+      },
+      "metric_ranker": {
+        "top_five": [
+          {
+            "name": "Accuracy",
+            "score": 2,
+            "reported": true
+          }
+        ]
+      },
+      "metric_selector": {
+        "source": "dictionary",
+        "names": [
+          "Accuracy"
+        ]
+      },
+      "metric_extractor": {
+        "names": [
+          "Accuracy"
+        ]
+      },
+      "initialize_metrics_record": {
+        "Accuracy": null
+      },
+      "paper_pipeline": {
+        "source": "supplied",
+        "unresolved": [
+          "Accuracy"
+        ]
+      },
+      "checks": {
+        "reader_has_text": true,
+        "splitter_has_sections": true,
+        "selector_has_text": true,
+        "extractor_matches_selector": true,
+        "pipeline_matches_initializer": true,
+        "agent_initializer_matches_core": true,
+        "show_current_record_matches": true
+      }
+    },
+    {
+      "pdf": "03_spectral_signatures.pdf",
+      "pdf_reader": {
+        "pages": 11,
+        "text_chars": 35403,
+        "extracted_tables": 4
+      },
+      "section_splitter": {
+        "section_count": 7,
+        "kinds": {
+          "other": 1,
+          "abstract": 1,
+          "introduction": 1,
+          "related_work": 1,
+          "results": 1,
+          "conclusion": 1,
+          "references": 1
+        },
+        "tagged_tables": 4
+      },
+      "section_selector": {
+        "llm_text_chars": 7854
+      },
+      "metric_matcher": {
+        "mentions": 8,
+        "unique_names": [
+          "Accuracy"
+        ]
+      },
+      "metric_ranker": {
+        "top_five": [
+          {
+            "name": "Accuracy",
+            "score": 23,
+            "reported": true
+          }
+        ]
+      },
+      "metric_selector": {
+        "source": "dictionary",
+        "names": [
+          "Accuracy"
+        ]
+      },
+      "metric_extractor": {
+        "names": [
+          "Accuracy"
+        ]
+      },
+      "initialize_metrics_record": {
+        "Accuracy": null
+      },
+      "paper_pipeline": {
+        "source": "supplied",
+        "unresolved": [
+          "Accuracy"
+        ]
+      },
+      "checks": {
+        "reader_has_text": true,
+        "splitter_has_sections": true,
+        "selector_has_text": true,
+        "extractor_matches_selector": true,
+        "pipeline_matches_initializer": true,
+        "agent_initializer_matches_core": true,
+        "show_current_record_matches": true
+      }
+    },
+    {
+      "pdf": "04_protopnet.pdf",
+      "pdf_reader": {
+        "pages": 12,
+        "text_chars": 51527,
+        "extracted_tables": 3
+      },
+      "section_splitter": {
+        "section_count": 5,
+        "kinds": {
+          "other": 1,
+          "abstract": 1,
+          "introduction": 1,
+          "conclusion": 1,
+          "references": 1
+        },
+        "tagged_tables": 3
+      },
+      "section_selector": {
+        "llm_text_chars": 39326
+      },
+      "metric_matcher": {
+        "mentions": 22,
+        "unique_names": [
+          "Accuracy"
+        ]
+      },
+      "metric_ranker": {
+        "top_five": [
+          {
+            "name": "Accuracy",
+            "score": 29,
+            "reported": true
+          }
+        ]
+      },
+      "metric_selector": {
+        "source": "dictionary",
+        "names": [
+          "Accuracy"
+        ]
+      },
+      "metric_extractor": {
+        "names": [
+          "Accuracy"
+        ]
+      },
+      "initialize_metrics_record": {
+        "Accuracy": null
+      },
+      "paper_pipeline": {
+        "source": "supplied",
+        "unresolved": [
+          "Accuracy"
+        ]
+      },
+      "checks": {
+        "reader_has_text": true,
+        "splitter_has_sections": true,
+        "selector_has_text": true,
+        "extractor_matches_selector": true,
+        "pipeline_matches_initializer": true,
+        "agent_initializer_matches_core": true,
+        "show_current_record_matches": true
+      }
+    },
+    {
+      "pdf": "05_discrimination_preprocessing.pdf",
+      "pdf_reader": {
+        "pages": 10,
+        "text_chars": 41611,
+        "extracted_tables": 2
+      },
+      "section_splitter": {
+        "section_count": 6,
+        "kinds": {
+          "other": 1,
+          "abstract": 1,
+          "introduction": 1,
+          "results": 1,
+          "conclusion": 1,
+          "references": 1
+        },
+        "tagged_tables": 2
+      },
+      "section_selector": {
+        "llm_text_chars": 10718
+      },
+      "metric_matcher": {
+        "mentions": 11,
+        "unique_names": [
+          "AUC",
+          "Accuracy",
+          "Individual Fairness"
+        ]
+      },
+      "metric_ranker": {
+        "top_five": [
+          {
+            "name": "Accuracy",
+            "score": 17,
+            "reported": true
+          },
+          {
+            "name": "Individual Fairness",
+            "score": 8,
+            "reported": true
+          },
+          {
+            "name": "AUC",
+            "score": 7,
+            "reported": true
+          },
+          {
+            "name": "p%-rule",
+            "score": 6,
+            "reported": false
+          },
+          {
+            "name": "Recall",
+            "score": 1,
+            "reported": false
+          }
+        ]
+      },
+      "metric_selector": {
+        "source": "dictionary",
+        "names": [
+          "Accuracy",
+          "Individual Fairness",
+          "AUC"
+        ]
+      },
+      "metric_extractor": {
+        "names": [
+          "Accuracy",
+          "Individual Fairness",
+          "AUC"
+        ]
+      },
+      "initialize_metrics_record": {
+        "Accuracy": null,
+        "Individual Fairness": null,
+        "AUC": null
+      },
+      "paper_pipeline": {
+        "source": "supplied",
+        "unresolved": [
+          "Accuracy",
+          "Individual Fairness",
+          "AUC"
+        ]
+      },
+      "checks": {
+        "reader_has_text": true,
+        "splitter_has_sections": true,
+        "selector_has_text": true,
+        "extractor_matches_selector": true,
+        "pipeline_matches_initializer": true,
+        "agent_initializer_matches_core": true,
+        "show_current_record_matches": true
+      }
+    }
+  ],
+  "shared": {
+    "record_validator": {
+      "valid_record_copied": true,
+      "empty_metric_rejected": true,
+      "boolean_rejected": true,
+      "numeric_string_rejected": true,
+      "nonfinite_rejected": true
+    },
+    "record_storage": {
+      "round_trip": true,
+      "overwrite_protected": true,
+      "atomic_temp_cleanup": true
+    },
+    "record_updater": {
+      "existing_entry_updated": true,
+      "other_entry_preserved": true,
+      "unknown_metric_rejected": true
+    },
+    "show_current_record": {
+      "read_back": true
+    },
+    "update_metric": {
+      "saved_supplied_value": true,
+      "unknown_metric_error": true
+    },
+    "list_reproduction_scripts": {
+      "script_count": 5,
+      "all_python_files": true
+    }
+  },
+  "live_model_evidence": "agent_comparison_results.json"
+}

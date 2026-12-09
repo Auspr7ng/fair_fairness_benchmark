@@ -1,0 +1,138 @@
+{
+  "models": [
+    "gpt-oss:120b"
+  ],
+  "papers": [
+    {
+      "pdf": "01_certified_watermarks.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "raw_model_names": [
+            "Worst Case Accuracy",
+            "Certified Trigger Set Accuracy",
+            "Certified Watermark Accuracy",
+            "Test Accuracy",
+            "Trigger Set Accuracy"
+          ],
+          "tool_output": {
+            "pdf": "01_certified_watermarks.pdf",
+            "source": "dictionary",
+            "metrics": [
+              "Accuracy",
+              "Certified Radius"
+            ],
+            "note": "no reported-use evidence for model names: Worst Case Accuracy, Certified Trigger Set Accuracy, Certified Watermark Accuracy, Test Accuracy, Trigger Set Accuracy; using dictionary ranking"
+          },
+          "initialized": {
+            "Accuracy": 75.0,
+            "Certified Radius": null
+          },
+          "show_matches": true
+        }
+      ]
+    },
+    {
+      "pdf": "02_deeplift.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "raw_model_names": [
+            "test-set accuracy",
+            "proportion of strong matches",
+            "false positives"
+          ],
+          "tool_output": {
+            "pdf": "02_deeplift.pdf",
+            "source": "llm",
+            "metrics": [
+              "false positives"
+            ],
+            "note": "no reported-use evidence for model names: test-set accuracy, proportion of strong matches"
+          },
+          "initialized": {
+            "false positives": null
+          },
+          "show_matches": true
+        }
+      ]
+    },
+    {
+      "pdf": "03_spectral_signatures.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "raw_model_names": [
+            "natural test accuracy",
+            "poisoned test accuracy",
+            "number of poisoned images remaining"
+          ],
+          "tool_output": {
+            "pdf": "03_spectral_signatures.pdf",
+            "source": "dictionary",
+            "metrics": [
+              "Accuracy"
+            ],
+            "note": "no reported-use evidence for model names: natural test accuracy, poisoned test accuracy, number of poisoned images remaining; using dictionary ranking"
+          },
+          "initialized": {
+            "Accuracy": null
+          },
+          "show_matches": true
+        }
+      ]
+    },
+    {
+      "pdf": "04_protopnet.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "raw_model_names": [
+            "accuracy"
+          ],
+          "tool_output": {
+            "pdf": "04_protopnet.pdf",
+            "source": "llm",
+            "metrics": [
+              "accuracy"
+            ]
+          },
+          "initialized": {
+            "Accuracy": null
+          },
+          "show_matches": true
+        }
+      ]
+    },
+    {
+      "pdf": "05_discrimination_preprocessing.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "raw_model_names": [
+            "Discrimination",
+            "AUC"
+          ],
+          "tool_output": {
+            "pdf": "05_discrimination_preprocessing.pdf",
+            "source": "llm",
+            "metrics": [
+              "Discrimination",
+              "AUC"
+            ]
+          },
+          "initialized": {
+            "Discrimination": null,
+            "AUC": null
+          },
+          "show_matches": true
+        }
+      ]
+    }
+  ]
+}

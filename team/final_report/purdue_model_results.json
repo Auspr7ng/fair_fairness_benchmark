@@ -1,0 +1,178 @@
+{
+  "api_base": "https://genai.rcac.purdue.edu/api",
+  "models": [
+    "openai/gpt-oss:120b",
+    "openai/qwen3.8:27b"
+  ],
+  "papers": [
+    {
+      "pdf": "01_certified_watermarks.pdf",
+      "runs": [
+        {
+          "model": "openai/gpt-oss:120b",
+          "raw_model_names": [
+            "Worst Case Accuracy",
+            "Test Accuracy",
+            "Certified trigger set accuracy",
+            "Certified Watermark Accuracy",
+            "Trigger set accuracy"
+          ],
+          "accepted_names": [
+            "Accuracy",
+            "Certified Radius"
+          ],
+          "source": "dictionary",
+          "reason": "no reported-use evidence for model names: Worst Case Accuracy, Test Accuracy, Certified trigger set accuracy, Certified Watermark Accuracy, Trigger set accuracy; using dictionary ranking",
+          "seconds": 3.5
+        },
+        {
+          "model": "openai/qwen3.8:27b",
+          "raw_model_names": [
+            "Trigger set accuracy",
+            "Test accuracy",
+            "Worst Case Accuracy",
+            "ℓ₂ distance"
+          ],
+          "accepted_names": [
+            "Accuracy",
+            "Certified Radius"
+          ],
+          "source": "dictionary",
+          "reason": "no reported-use evidence for model names: Trigger set accuracy, Test accuracy, Worst Case Accuracy, ℓ₂ distance; using dictionary ranking",
+          "seconds": 24.2
+        }
+      ]
+    },
+    {
+      "pdf": "02_deeplift.pdf",
+      "runs": [
+        {
+          "model": "openai/gpt-oss:120b",
+          "raw_model_names": [
+            "test-set accuracy",
+            "proportion of strong matches",
+            "false positives",
+            "false negatives"
+          ],
+          "accepted_names": [
+            "false positives"
+          ],
+          "source": "llm",
+          "reason": "no reported-use evidence for model names: test-set accuracy, proportion of strong matches, false negatives",
+          "seconds": 3.1
+        },
+        {
+          "model": "openai/qwen3.8:27b",
+          "raw_model_names": [
+            "accuracy",
+            "log-odds score",
+            "total importance",
+            "proportion of strong matches"
+          ],
+          "accepted_names": [
+            "accuracy",
+            "log-odds score",
+            "total importance"
+          ],
+          "source": "llm",
+          "reason": "no reported-use evidence for model names: proportion of strong matches",
+          "seconds": 17.3
+        }
+      ]
+    },
+    {
+      "pdf": "03_spectral_signatures.pdf",
+      "runs": [
+        {
+          "model": "openai/gpt-oss:120b",
+          "raw_model_names": [
+            "natural test accuracy",
+            "poisoned test accuracy",
+            "number of poisoned images remaining"
+          ],
+          "accepted_names": [
+            "Accuracy"
+          ],
+          "source": "dictionary",
+          "reason": "no reported-use evidence for model names: natural test accuracy, poisoned test accuracy, number of poisoned images remaining; using dictionary ranking",
+          "seconds": 2.6
+        },
+        {
+          "model": "openai/qwen3.8:27b",
+          "raw_model_names": [
+            "accuracy",
+            "poisoned accuracy",
+            "number of poisoned images left"
+          ],
+          "accepted_names": [
+            "accuracy"
+          ],
+          "source": "llm",
+          "reason": "no reported-use evidence for model names: poisoned accuracy, number of poisoned images left",
+          "seconds": 24.8
+        }
+      ]
+    },
+    {
+      "pdf": "04_protopnet.pdf",
+      "runs": [
+        {
+          "model": "openai/gpt-oss:120b",
+          "raw_model_names": [
+            "accuracy"
+          ],
+          "accepted_names": [
+            "accuracy"
+          ],
+          "source": "llm",
+          "reason": null,
+          "seconds": 1.6
+        },
+        {
+          "model": "openai/qwen3.8:27b",
+          "raw_model_names": [
+            "accuracy"
+          ],
+          "accepted_names": [
+            "accuracy"
+          ],
+          "source": "llm",
+          "reason": null,
+          "seconds": 12.1
+        }
+      ]
+    },
+    {
+      "pdf": "05_discrimination_preprocessing.pdf",
+      "runs": [
+        {
+          "model": "openai/gpt-oss:120b",
+          "raw_model_names": [
+            "empirical discrimination",
+            "Area under ROC (AUC)"
+          ],
+          "accepted_names": [
+            "empirical discrimination"
+          ],
+          "source": "llm",
+          "reason": "no reported-use evidence for model names: Area under ROC (AUC)",
+          "seconds": 4.9
+        },
+        {
+          "model": "openai/qwen3.8:27b",
+          "raw_model_names": [
+            "Discrimination",
+            "AUC"
+          ],
+          "accepted_names": [
+            "Discrimination",
+            "AUC"
+          ],
+          "source": "llm",
+          "reason": null,
+          "seconds": 14.5
+        }
+      ]
+    }
+  ]
+}

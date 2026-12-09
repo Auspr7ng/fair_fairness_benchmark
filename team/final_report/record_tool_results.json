@@ -1,0 +1,104 @@
+[
+  {
+    "pdf": "01_certified_watermarks.pdf",
+    "runs": [
+      {
+        "model": "gpt-oss:120b",
+        "initialized": {
+          "Accuracy": 75.0,
+          "Certified Radius": null
+        },
+        "show_matches": true
+      },
+      {
+        "model": "qwen3.8:27b",
+        "initialized": {
+          "Accuracy": 75.0,
+          "Certified Radius": null
+        },
+        "show_matches": true
+      }
+    ]
+  },
+  {
+    "pdf": "02_deeplift.pdf",
+    "runs": [
+      {
+        "model": "gpt-oss:120b",
+        "initialized": {
+          "false positives": null
+        },
+        "show_matches": true
+      },
+      {
+        "model": "qwen3.8:27b",
+        "initialized": {
+          "Accuracy": null,
+          "log-odds score": 5.0,
+          "total importance": null
+        },
+        "show_matches": true
+      }
+    ]
+  },
+  {
+    "pdf": "03_spectral_signatures.pdf",
+    "runs": [
+      {
+        "model": "gpt-oss:120b",
+        "initialized": {
+          "# Pois Left": null,
+          "Std Pois": null
+        },
+        "show_matches": true
+      },
+      {
+        "model": "qwen3.8:27b",
+        "initialized": {
+          "Accuracy": null
+        },
+        "show_matches": true
+      }
+    ]
+  },
+  {
+    "pdf": "04_protopnet.pdf",
+    "runs": [
+      {
+        "model": "gpt-oss:120b",
+        "initialized": {
+          "Accuracy": null
+        },
+        "show_matches": true
+      },
+      {
+        "model": "qwen3.8:27b",
+        "initialized": {
+          "Accuracy": null
+        },
+        "show_matches": true
+      }
+    ]
+  },
+  {
+    "pdf": "05_discrimination_preprocessing.pdf",
+    "runs": [
+      {
+        "model": "gpt-oss:120b",
+        "initialized": {
+          "Discrimination": null,
+          "AUC": null
+        },
+        "show_matches": true
+      },
+      {
+        "model": "qwen3.8:27b",
+        "initialized": {
+          "Discrimination": null,
+          "AUC": null
+        },
+        "show_matches": true
+      }
+    ]
+  }
+]

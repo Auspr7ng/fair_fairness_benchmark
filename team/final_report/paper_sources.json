@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Certified Neural Network Watermarks with Randomized Smoothing",
+    "file": "01_certified_watermarks.pdf",
+    "url": "https://proceedings.mlr.press/v162/bansal22a/bansal22a.pdf",
+    "sha256": "e07d7de919f0c7cbababbd18a851bcdbcd4ae5565fb403141f8c06c759f3ba64"
+  },
+  {
+    "title": "DeepLIFT: Learning Important Features Through Propagating Activation Differences",
+    "file": "02_deeplift.pdf",
+    "url": "https://proceedings.mlr.press/v70/shrikumar17a/shrikumar17a.pdf",
+    "sha256": "bfdc8344354218d9f516e4dd15004ed522b6ef895cd59f3de9c7ee6867ddbbe6"
+  },
+  {
+    "title": "Spectral Signatures in Backdoor Attacks",
+    "file": "03_spectral_signatures.pdf",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2018/file/280cf18baf4311c92aa5a042336587d3-Paper.pdf",
+    "sha256": "5d015e12ccf2189621ad17314991e58be32b3f6508fd7fce0cd354097b77fc26"
+  },
+  {
+    "title": "This Looks Like That: Deep Learning for Interpretable Image Recognition",
+    "file": "04_protopnet.pdf",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2019/file/adf7ee2dcf142b0e11888e72b43fcb75-Paper.pdf",
+    "sha256": "d0ba7d150cfd179d2c7d1ab5a7f0e9b100bc4c70f9473d7b272ce757bb3b7ee3"
+  },
+  {
+    "title": "Optimized Pre-Processing for Discrimination Prevention",
+    "file": "05_discrimination_preprocessing.pdf",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2017/file/9a49a25d845a483fae4be7e341368e36-Paper.pdf",
+    "sha256": "7070b1bd3eda09b338014fe28adb43c5401a187a8bedffc7de7912d9d75f16ba"
+  }
+]

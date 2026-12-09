@@ -1,0 +1,156 @@
+{
+  "models": [
+    "gpt-oss:120b",
+    "qwen3.8:27b"
+  ],
+  "papers": [
+    {
+      "pdf": "01_certified_watermarks.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "01_certified_watermarks.pdf",
+            "source": "dictionary",
+            "metrics": [
+              "Accuracy",
+              "Certified Radius"
+            ],
+            "note": "no reported-use evidence for model names: Worst Case Accuracy, Certified Trigger Set Accuracy, Certified Watermark Accuracy, Test Accuracy, Trigger Set Accuracy; using dictionary ranking"
+          }
+        },
+        {
+          "model": "qwen3.8:27b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "01_certified_watermarks.pdf",
+            "source": "dictionary",
+            "metrics": [
+              "Accuracy",
+              "Certified Radius"
+            ],
+            "note": "no reported-use evidence for model names: Trigger set accuracy, Test accuracy, Worst Case Accuracy, ℓ₂ distance change; using dictionary ranking"
+          }
+        }
+      ]
+    },
+    {
+      "pdf": "02_deeplift.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "02_deeplift.pdf",
+            "source": "llm",
+            "metrics": [
+              "false positives"
+            ],
+            "note": "no reported-use evidence for model names: test-set accuracy, proportion of strong matches, false negatives"
+          }
+        },
+        {
+          "model": "qwen3.8:27b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "02_deeplift.pdf",
+            "source": "llm",
+            "metrics": [
+              "accuracy",
+              "log-odds score",
+              "total importance"
+            ],
+            "note": "no reported-use evidence for model names: proportion of strong matches"
+          }
+        }
+      ]
+    },
+    {
+      "pdf": "03_spectral_signatures.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "03_spectral_signatures.pdf",
+            "source": "llm",
+            "metrics": [
+              "# Pois Left",
+              "Std Pois"
+            ],
+            "note": "no reported-use evidence for model names: natural accuracy, poisoned accuracy"
+          }
+        },
+        {
+          "model": "qwen3.8:27b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "03_spectral_signatures.pdf",
+            "source": "llm",
+            "metrics": [
+              "accuracy"
+            ],
+            "note": "no reported-use evidence for model names: number of poisoned images left"
+          }
+        }
+      ]
+    },
+    {
+      "pdf": "04_protopnet.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "04_protopnet.pdf",
+            "source": "llm",
+            "metrics": [
+              "accuracy"
+            ]
+          }
+        },
+        {
+          "model": "qwen3.8:27b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "04_protopnet.pdf",
+            "source": "llm",
+            "metrics": [
+              "accuracy"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "pdf": "05_discrimination_preprocessing.pdf",
+      "agents": [
+        {
+          "model": "gpt-oss:120b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "05_discrimination_preprocessing.pdf",
+            "source": "llm",
+            "metrics": [
+              "Discrimination",
+              "AUC"
+            ]
+          }
+        },
+        {
+          "model": "qwen3.8:27b",
+          "tool_called": true,
+          "tool_output": {
+            "pdf": "05_discrimination_preprocessing.pdf",
+            "source": "llm",
+            "metrics": [
+              "Discrimination",
+              "AUC"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

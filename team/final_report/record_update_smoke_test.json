@@ -1,0 +1,15 @@
+{
+  "before": {
+    "Accuracy": null,
+    "AUC": null
+  },
+  "updated": {
+    "metric": "Accuracy",
+    "value": 0.9
+  },
+  "unknown_metric_error": true,
+  "after": {
+    "Accuracy": 0.9,
+    "AUC": null
+  }
+}

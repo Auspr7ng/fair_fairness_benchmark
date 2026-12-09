@@ -1,0 +1,89 @@
+{
+  "repo_commit": "0683a0b4b2f24c4e02a9c53ccd59310e6d0c0478",
+  "python": "3.12.16",
+  "mode": "dictionary_only; no LLM or live agent",
+  "top_k": 5,
+  "papers": [
+    {
+      "title": "Certified Neural Network Watermarks with Randomized Smoothing",
+      "pdf": "01_certified_watermarks.pdf",
+      "pdf_sha256": "e07d7de919f0c7cbababbd18a851bcdbcd4ae5565fb403141f8c06c759f3ba64",
+      "source": "dictionary",
+      "names": [
+        "Accuracy",
+        "Certified Radius"
+      ],
+      "record": {
+        "Accuracy": 75.0,
+        "Certified Radius": null
+      },
+      "reason": null,
+      "warnings": [],
+      "elapsed_seconds": 1.98
+    },
+    {
+      "title": "DeepLIFT",
+      "pdf": "02_deeplift.pdf",
+      "pdf_sha256": "bfdc8344354218d9f516e4dd15004ed522b6ef895cd59f3de9c7ee6867ddbbe6",
+      "source": "dictionary",
+      "names": [
+        "Accuracy"
+      ],
+      "record": {
+        "Accuracy": null
+      },
+      "reason": null,
+      "warnings": [],
+      "elapsed_seconds": 0.99
+    },
+    {
+      "title": "Spectral Signatures in Backdoor Attacks",
+      "pdf": "03_spectral_signatures.pdf",
+      "pdf_sha256": "5d015e12ccf2189621ad17314991e58be32b3f6508fd7fce0cd354097b77fc26",
+      "source": "dictionary",
+      "names": [
+        "Accuracy"
+      ],
+      "record": {
+        "Accuracy": null
+      },
+      "reason": null,
+      "warnings": [],
+      "elapsed_seconds": 0.86
+    },
+    {
+      "title": "This Looks Like That (ProtoPNet)",
+      "pdf": "04_protopnet.pdf",
+      "pdf_sha256": "d0ba7d150cfd179d2c7d1ab5a7f0e9b100bc4c70f9473d7b272ce757bb3b7ee3",
+      "source": "dictionary",
+      "names": [
+        "Accuracy"
+      ],
+      "record": {
+        "Accuracy": null
+      },
+      "reason": null,
+      "warnings": [],
+      "elapsed_seconds": 1.35
+    },
+    {
+      "title": "Optimized Pre-Processing for Discrimination Prevention",
+      "pdf": "05_discrimination_preprocessing.pdf",
+      "pdf_sha256": "7070b1bd3eda09b338014fe28adb43c5401a187a8bedffc7de7912d9d75f16ba",
+      "source": "dictionary",
+      "names": [
+        "Accuracy",
+        "Individual Fairness",
+        "AUC"
+      ],
+      "record": {
+        "Accuracy": null,
+        "Individual Fairness": null,
+        "AUC": null
+      },
+      "reason": null,
+      "warnings": [],
+      "elapsed_seconds": 1.21
+    }
+  ]
+}
