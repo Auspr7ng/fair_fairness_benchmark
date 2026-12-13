@@ -11,8 +11,10 @@ shell win over .env.
 """
 
 import json
+import math
 import os
 import re
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -40,16 +42,55 @@ def load_env() -> Path | None:
 
 SYSTEM_PROMPT = (
     "You read text from an AI/ML research paper (its Experiments section, or the "
-    "whole paper body when it has no such section) and identify "
+    "whole paper body when it has no such section, plus its tables) and identify "
     "the evaluation metrics the paper itself uses to report its results (e.g. "
     "accuracy, F1, BLEU, demographic parity difference). Ignore metrics that "
     "are only mentioned when discussing other people's work. "
-    "Do not list negated or unused metrics, or training-only losses. Keep error "
+    "Do not list negated or unused metrics, training-only losses, or quantities "
+    "used only for model selection or early stopping. Keep error "
     "rates distinct from accuracy, and average precision distinct from mean "
-    "average precision. Use a name supported by a result statement or table. "
-    "Reply with only a JSON array of metric names as strings, most important first, using the "
-    "name the paper uses. Reply [] if the section reports no metrics."
+    "average precision. Use a name supported by a result statement or table.\n"
+    "Reply with only a JSON array, most important first. Each item is an object:\n"
+    '{"metric": the name as the paper writes it, '
+    '"evidence": a short verbatim quote (under 200 characters) copied exactly from the '
+    "text or table that shows the paper reporting this metric, "
+    '"page": the page number from the nearest [page N] marker, or null, '
+    '"table": the table label such as "Table 2", or null, '
+    '"row": the table row label of the paper\'s main result (e.g. its method name), or null, '
+    '"column": the table column header for this metric, or null, '
+    '"dataset": the dataset or experimental condition of that result, or null, '
+    '"value": the reported number for that result, or null}\n'
+    "Copy quotes and labels exactly; use null instead of guessing a location or value. "
+    "Reply [] if the text reports no metrics."
 )
+
+_FIELDS = ("evidence", "page", "table", "row", "column", "dataset", "value")
+
+
+@dataclass(frozen=True)
+class ProposedMetric:
+    """A metric name proposed by the model, with the support it cited.
+
+    Nothing here is verified: ``metric_selector`` checks the quote and
+    location against the paper before the name or value is used.
+    """
+    name: str
+    evidence: str = ""
+    page: int | None = None
+    table: str | None = None
+    row: str | None = None
+    column: str | None = None
+    dataset: str | None = None
+    value: float | None = None
+
+    def location(self) -> dict:
+        """The non-empty location fields, e.g. {"page": 6, "table": "Table 2"}."""
+        out = {}
+        for key in ("page", "table", "row", "column", "dataset"):
+            value = getattr(self, key)
+            if value not in (None, ""):
+                out[key] = value
+        return out
 
 
 class LLMError(Exception):
@@ -61,30 +102,105 @@ def resolve_model(model: str | None) -> str | None:
     return model or os.environ.get(MODEL_ENV) or None
 
 
-def _parse(reply: str) -> list[str]:
+def _arrays(reply: str) -> list[list]:
+    """Every top-level JSON array in the reply, in order."""
+    decoder = json.JSONDecoder()
+    found, i = [], reply.find("[")
+    while i != -1:
+        try:
+            value, end = decoder.raw_decode(reply, i)
+        except json.JSONDecodeError:
+            i = reply.find("[", i + 1)
+            continue
+        if isinstance(value, list):
+            found.append(value)
+        i = reply.find("[", end)
+    return found
+
+
+def _text(value) -> str | None:
+    if isinstance(value, str) and value.strip():
+        return " ".join(value.split())
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return str(value)
+    return None
+
+
+def _page(value) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int) and value > 0:
+        return value
+    if isinstance(value, str):
+        match = re.search(r"\d+", value)
+        if match and int(match.group()) > 0:
+            return int(match.group())
+    return None
+
+
+def _number(value) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value) if math.isfinite(value) else None
+    if isinstance(value, str):
+        match = re.fullmatch(r"\s*([-+]?\d+(?:\.\d+)?)\s*%?\s*", value)
+        if match:
+            return float(match.group(1))
+    return None
+
+
+def _item(item) -> ProposedMetric | None:
+    if isinstance(item, str):
+        name = _text(item)
+        return ProposedMetric(name) if name else None
+    if not isinstance(item, dict):
+        return None
+    name = _text(item.get("metric") or item.get("name"))
+    if not name:
+        return None
+    evidence = _text(item.get("evidence") or item.get("quote")) or ""
+    return ProposedMetric(
+        name=name, evidence=evidence[:400], page=_page(item.get("page")),
+        table=_text(item.get("table")), row=_text(item.get("row")),
+        column=_text(item.get("column")), dataset=_text(item.get("dataset")),
+        value=_number(item.get("value")),
+    )
+
+
+def _parse_detailed(reply: str) -> list[ProposedMetric]:
     # Reasoning models (qwen3, deepseek-r1) may wrap thoughts in <think> tags.
     reply = re.sub(r"<think>.*?</think>", "", reply, flags=re.S)
-    match = re.search(r"\[.*\]", reply, re.S)
-    if not match:
+    arrays = _arrays(reply)
+    if not arrays:
+        if re.search(r"\[.*\]", reply, re.S):
+            raise LLMError(f"invalid JSON in LLM reply: {reply[:200]!r}")
         raise LLMError(f"no JSON array in LLM reply: {reply[:200]!r}")
-    try:
-        items = json.loads(match.group())
-    except json.JSONDecodeError as exc:
-        raise LLMError(f"invalid JSON in LLM reply: {match.group()[:200]!r}") from exc
-    names, seen = [], set()
-    for item in items:
-        if not isinstance(item, str) or not item.strip():
+    # The final answer is the last array with a usable item ("Example: [..].
+    # Final answer: [..]"); an explicit empty final array means "none".
+    for items in reversed(arrays):
+        if not items:
+            if items is arrays[-1]:
+                return []
             continue
-        name = " ".join(item.split())
-        if name.lower() not in seen:
-            seen.add(name.lower())
-            names.append(name)
-    return names
+        proposals, seen = [], set()
+        for item in items:
+            proposed = _item(item)
+            if proposed and proposed.name.lower() not in seen:
+                seen.add(proposed.name.lower())
+                proposals.append(proposed)
+        if proposals:
+            return proposals
+    raise LLMError(f"no usable metric names in LLM reply: {reply[:200]!r}")
 
 
-def ask_llm(section: str, model: str, top_k: int = 5, api_base: str | None = None,
-            api_key: str | None = None, timeout: float = 120) -> list[str]:
-    """Metric names the LLM finds in ``section``, most important first (<= top_k)."""
+def _parse(reply: str) -> list[str]:
+    return [p.name for p in _parse_detailed(reply)]
+
+
+def ask_llm_detailed(section: str, model: str, top_k: int = 5, api_base: str | None = None,
+                     api_key: str | None = None, timeout: float = 120) -> list[ProposedMetric]:
+    """Metrics the LLM finds in ``section`` with its cited evidence (<= top_k)."""
     try:
         import litellm  # imported lazily: slow to import, unused by --no-llm
     except ImportError as exc:
@@ -105,4 +221,10 @@ def ask_llm(section: str, model: str, top_k: int = 5, api_base: str | None = Non
         reply = resp.choices[0].message.content or ""
     except Exception as exc:  # litellm raises many provider-specific types
         raise LLMError(f"LLM call to {model!r} failed: {exc}") from exc
-    return _parse(reply)[:top_k]
+    return _parse_detailed(reply)[:top_k]
+
+
+def ask_llm(section: str, model: str, top_k: int = 5, api_base: str | None = None,
+            api_key: str | None = None, timeout: float = 120) -> list[str]:
+    """Metric names the LLM finds in ``section``, most important first (<= top_k)."""
+    return [p.name for p in ask_llm_detailed(section, model, top_k, api_base, api_key, timeout)]

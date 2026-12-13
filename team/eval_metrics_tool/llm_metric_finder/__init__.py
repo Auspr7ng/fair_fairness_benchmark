@@ -1,5 +1,7 @@
-"""Paper text -> the metric names an LLM reports (any LiteLLM provider)."""
+"""Paper text -> the metrics an LLM reports, with cited evidence (any LiteLLM provider)."""
 
-from .llm import API_BASE_ENV, MODEL_ENV, LLMError, ask_llm, resolve_model
+from .llm import (API_BASE_ENV, MODEL_ENV, LLMError, ProposedMetric, ask_llm, ask_llm_detailed,
+                  resolve_model)
 
-__all__ = ["API_BASE_ENV", "MODEL_ENV", "LLMError", "ask_llm", "resolve_model"]
+__all__ = ["API_BASE_ENV", "MODEL_ENV", "LLMError", "ProposedMetric", "ask_llm",
+           "ask_llm_detailed", "resolve_model"]

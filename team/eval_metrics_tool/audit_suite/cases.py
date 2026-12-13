@@ -105,7 +105,7 @@ llm_case("L03","Spaces and repeated names",'[" F1 ", "f1", "Accuracy", "Accuracy
 llm_case("L04","Provider failure falls back",{"error":"connection refused"},decision(["Accuracy","F1"],"dictionary",True),"A model outage still allows dictionary extraction.")
 llm_case("L05","Malformed JSON falls back",'[F1, Accuracy]',decision(["Accuracy","F1"],"dictionary",True),"An unusable model answer should not stop the pipeline.")
 llm_case("L06","Empty successful reply is flagged",'[]',decision([],"llm",True),"An empty reply is not proof that the paper reports no metrics.")
-llm_case("L07","All non-string entries are rejected",'[17, null, {"metric":"F1"}]',decision(["Accuracy","F1"],"dictionary",True),"A malformed array currently gets cleaned into a successful empty result.","challenge")
+llm_case("L07","Entries without a metric name are rejected",'[17, null, {"value":3}]',decision(["Accuracy","F1"],"dictionary",True),"An array with no usable metric name must fall back instead of becoming a successful empty result. Objects with a \"metric\" key are the documented reply format.","challenge")
 llm_case("L08","Unsupported model claim is flagged",'["Invented Super Score"]',decision(["Accuracy","F1"],"dictionary",True),"The tool accepts an unsupported model name without checking for paper evidence.","challenge")
 llm_case("L09","Too many model names are limited",'["F1", "Accuracy", "BLEU", "ROUGE", "WER", "CER"]',decision(["F1","Accuracy","BLEU","ROUGE","WER"]),"The caller's maximum is respected.")
 llm_case("L10","Two JSON arrays in one answer",'Example: ["BLEU"]. Final answer: ["F1"]',decision(["F1"]),"The greedy array parser cannot isolate a final array when another one appears earlier.","challenge")

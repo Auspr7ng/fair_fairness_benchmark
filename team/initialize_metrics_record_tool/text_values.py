@@ -6,6 +6,10 @@ import re
 from team.eval_metrics_tool.metric_matcher import find_requested_metrics
 from .evidence import _NUMBER, _Evidence, _context_features, _section_features
 
+def _squash(text):
+    return re.sub(r'[\s\-_./]+', ' ', (text or '').casefold()).strip()
+
+
 _NUMBERS = re.compile(rf'(?<![\w.])(?P<value>{_NUMBER})(?!\w|\.\d)\s*(?P<percent>%)?')
 _DIRECT = re.compile(r'^\s*(?:(?:score|value)\s*)?(?:[:=]|(?:of|is|was|at)\b)?\s*$', re.I)
 _COUNT = re.compile(r'^\s*(?:samples?|examples?|epochs?|parameters?|participants?|datasets?|runs?|iterations?)\b', re.I)
@@ -14,13 +18,20 @@ _DELTA = re.compile(r'\b(?:improv\w*|increas\w*|decreas\w*|gain\w*|reduc\w*)\s+(
 _SENTENCE_BREAK = re.compile(r'(?<=[!?;])\s+|(?<!\d)\.\s+|(?<=\d)\.(?!\d)\s+')
 
 
-def _crawl_text(paper, wanted, weights, window):
+def _crawl_text(paper, wanted, weights, window, dataset=None, condition=None, aliases=None):
     evidence = []
     for section in paper.sections:
-        for sentence in _SENTENCE_BREAK.split(section.text):
+        body = section.text
+        if section.heading and body.lstrip().startswith(section.heading):
+            # Keep the heading out of quotes ("Results Our method ...").
+            body = body.lstrip()[len(section.heading):]
+        for sentence in _SENTENCE_BREAK.split(body):
             # Joining line wraps lets indirect wording span PDF lines.
             text = ' '.join(sentence.split())
-            mentions = find_requested_metrics(text, wanted)
+            text = re.sub(r'(?<=[a-z])- (?=[a-z])', '', text)  # undo end-of-line hyphenation
+            mentions = find_requested_metrics(text, wanted, aliases=aliases)
+            named = [x for x in (dataset, condition) if x]
+            condition_hit = bool(named) and all(_squash(x) in _squash(text) for x in named)
             numbers = [n for n in _NUMBERS.finditer(text)
                        if not any(n.start() < m.end and n.end() > m.start
                                   for m in mentions)]
@@ -46,6 +57,8 @@ def _crawl_text(paper, wanted, weights, window):
                 if after and mention.start >= lo:
                     local = text[lo:number.end()]
                 features = _section_features(section.kind) + _context_features(local)
+                if condition_hit:
+                    features.append('condition_match')
                 direct = bool(_DIRECT.fullmatch(bridge)) if after else not bridge.strip()
                 if direct:
                     features.append('direct_statement')
@@ -63,7 +76,12 @@ def _crawl_text(paper, wanted, weights, window):
                     features.append('delta')
                 proximity = weights['proximity'] * math.exp(-distance / 40.0)
                 score = proximity + sum(weights[f] for f in features)
+                page = (paper.page_of(section.start + max(0, section.text.find(sentence[:40])))
+                        if getattr(paper, 'page_starts', None) else None)
+                source = {'quote': text[:300], 'section': section.kind}
+                if page:
+                    source['page'] = page
                 evidence.append(_Evidence(mention.metric, value, score, text,
-                                          tuple(['proximity'] + features)))
+                                          tuple(['proximity'] + features), source))
     return evidence
 

@@ -49,10 +49,13 @@ def build_agent(record_path: Path | None = None, model=None):
             "Call list_reproduction_scripts before answering questions about available experiments. "
             "When asked which evaluation metrics a paper reports, call find_eval_metrics with the PDF path "
             "and say whether the names came from the LLM or the dictionary fallback. "
-            "When a metric record is selected, use show_current_record to inspect it. "
+            "When a metric record is selected, use show_current_record to inspect it; its evidence "
+            "gives each value's page, table, row, column, and quote so you can check it. "
             "When explicitly asked to initialize the selected record from a paper, call "
-            "initialize_current_record with the discovered metric names. "
-            "Call update_metric only when the user explicitly supplies both a metric name and a value. "
+            "initialize_current_record with the discovered metric names and the locations "
+            "find_eval_metrics returned. "
+            "Call update_metric only when the user explicitly supplies both a metric name and a value; "
+            "when correcting a value, include the evidence (page, table, row, column, quote) for it. "
             "Never invent a metric value, and report tool errors instead of claiming an update succeeded."
         ),
     )

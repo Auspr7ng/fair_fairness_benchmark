@@ -75,8 +75,11 @@ class PaperToolTests(unittest.TestCase):
         fake = FakeLiteLLM('["accuracy", "F1 score"]')
         with patch.dict(sys.modules, {"litellm": fake}):
             result = json.loads(paper_tools.find_eval_metrics.invoke({"pdf_path": "paper.pdf"}))
-        self.assertEqual(result, {"pdf": "paper.pdf", "source": "llm",
-                                  "metrics": ["accuracy", "F1 score"]})
+        self.assertEqual({k: result[k] for k in ("pdf", "source", "metrics")},
+                         {"pdf": "paper.pdf", "source": "llm", "metrics": ["accuracy", "F1 score"]})
+        self.assertNotIn("rejected", result)
+        # Each accepted name comes with where the paper reports it.
+        self.assertEqual(set(result["locations"]), {"accuracy", "F1 score"})
         self.assertEqual(fake.calls[0]["model"], "ollama/test")
         self.assertIn("Table 1: Accuracy and F1", fake.calls[0]["messages"][1]["content"])
 

@@ -11,7 +11,7 @@ def test_f1_aliases(alias):
 
 @pytest.mark.parametrize("alias,expected", [
     ("ROUGE-L", "ROUGE"), ("Rouge-1", "ROUGE"), ("ROC-AUC", "AUC"), ("AUROC", "AUC"),
-    ("PR-AUC", "PR-AUC"), ("mean average precision", "mAP"), ("mIoU", "IoU"),
+    ("PR-AUC", "PR-AUC"), ("mean average precision", "mAP"), ("mIoU", "mIoU"), ("IoU", "IoU"),
     ("Top-1 accuracy", "Top-1 Accuracy"), ("top5 acc.", "Top-5 Accuracy"),
     ("word error rate", "WER"), ("pass@10", "pass@k"), ("R-squared", "R²"),
     ("Recall@10", "Recall@k"), ("Hits@3", "Hits@k"), ("nDCG@10", "NDCG"),

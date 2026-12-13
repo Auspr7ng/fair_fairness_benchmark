@@ -187,6 +187,40 @@ This demonstrates how an initialized paper-metrics record can be updated and sav
 
 The initializer uses heuristic extraction, so its reported values may require manual verification against the paper.
 
+### 6. Store and correct values with their evidence
+
+Each value can carry where the paper reports it, so a later reader can check it
+and a correction keeps value and source consistent.
+
+```python
+record = MetricsRecord(
+    {"Accuracy": 85.1},
+    evidence={"Accuracy": {"page": 6, "table": "Table 2", "row": "ERM", "column": "Adult / Acc"}},
+)
+record.insert_into_record("Accuracy", 84.9, evidence={
+    "page": 6, "table": "Table 2", "row": "Ours", "column": "Adult / Acc",
+    "note": "initializer read the baseline row"})
+record.entries()   # {"Accuracy": {"value": 84.9, "page": 6, "table": "Table 2", "row": "Ours", ...}}
+```
+
+Evidence fields: `source`, `method`, `page` (positive integer), `table`, `row`,
+`column`, `dataset`, `condition`, `group`, `caption`, `quote`, `section`, `note`
+(text up to 1,000 characters). Unknown fields are rejected. Supplied evidence
+replaces the old evidence; changing a value without evidence removes the old
+evidence, since it described the previous value. Value and evidence are
+validated before anything changes and saved in one atomic replacement.
+
+A record with evidence is saved as the flat metric dictionary plus a reserved
+`"__evidence__"` key; records without evidence keep the original flat form, and
+older files load unchanged. `"__evidence__"` cannot be used as a metric name.
+
+```bash
+python -m team.insert_into_record_tool record.json Accuracy 84.9 --page 6 --table "Table 2" --row Ours
+```
+
+`team.paper_pipeline` saves the initializer's sources as evidence, and
+`show_current_record` returns `"evidence"` next to `"metrics"`.
+
 ## Validation and Error Handling
 
 The tool validates metric names and numerical values before updating records.
@@ -203,6 +237,9 @@ The tool validates metric names and numerical values before updating records.
 | Malformed JSON file | Raises `JSONDecodeError` |
 | Invalid values in loaded record | Raises `TypeError` or `ValueError` |
 | Saving to an existing file without overwrite permission | Raises `FileExistsError` |
+| Evidence with an unknown field or invalid page | Raises `ValueError` |
+| Evidence that is not a dictionary, or text fields that are not text | Raises `TypeError` |
+| Evidence for a metric not in the record | Raises `KeyError` |
 
 Only initialized metric names can be updated. The tool does not automatically introduce new metrics into a record.
 
@@ -216,6 +253,10 @@ The `update_metric_record` tool accepts two arguments:
 
 - `metric`: the name of an existing evaluation metric
 - `value`: the new numerical value
+
+The selected-record `update_metric` tool also accepts an optional `evidence`
+object (`page`, `table`, `row`, `column`, `dataset`, `condition`, `quote`,
+`note`), saved together with the value.
 
 When invoked, the tool:
 
@@ -376,10 +417,9 @@ Potential future improvements include:
 
 1. Supporting concurrent updates to multiple records.
 2. Testing the existing paper-initialization agent connection with live models.
-3. Tracking metric provenance, including the source paper, table, method, and experiment.
-4. Evaluating tool selection with live models; automated graph tests use a scripted model.
-5. Adding locking or another strategy for concurrent updates.
-6. Adding a conversational interface beyond the command-line prompt.
+3. Evaluating tool selection with live models; automated graph tests use a scripted model.
+4. Adding locking or another strategy for concurrent updates.
+5. Adding a conversational interface beyond the command-line prompt.
 
 ## Team Workflow
 

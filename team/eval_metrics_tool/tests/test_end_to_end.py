@@ -138,14 +138,23 @@ def test_no_experiments_section_sends_body(tmp_path, fake_litellm):
     assert "We report accuracy." in fake_litellm.calls[0]["messages"][1]["content"]
 
 
-def test_body_fallback_keeps_text_after_related_work_and_skips_references():
-    # The unrecognised "4 Benchmarking ..." heading leaves its text in Related Work.
+def test_topic_heading_after_related_work_is_selected_as_results():
+    # "4 Benchmarking ..." names no standard section but is a results topic.
     content = PaperContent(split_sections(
         "Abstract\nWe report bias score.\n2 Related Work\nOthers used BLEU.\n"
         "4 Benchmarking Fairness Methods\nTable 2: DP and accuracy.\nReferences\n[1] ROUGE.\n"))
     sent = llm_text(content)
-    assert "bias score" in sent and "Table 2: DP" in sent
-    assert "ROUGE" not in sent
+    assert "Table 2: DP" in sent
+    assert "Others used BLEU" not in sent and "ROUGE" not in sent
+
+
+def test_body_fallback_drops_other_work_from_related_work_and_skips_references():
+    content = PaperContent(split_sections(
+        "Abstract\nWe report bias score.\n2 Related Work\nOthers used BLEU.\n"
+        "Unlike them, we report accuracy in Table 2.\nReferences\n[1] ROUGE.\n"))
+    sent = llm_text(content)
+    assert "bias score" in sent and "we report accuracy in Table 2" in sent
+    assert "Others used BLEU" not in sent and "ROUGE" not in sent
 
 
 def test_pdf_without_text_falls_back(tmp_path, fake_litellm):

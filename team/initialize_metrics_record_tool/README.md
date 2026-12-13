@@ -42,6 +42,45 @@ attribute, including when PDF extraction leaves the table as plain text.
 The course-task spelling `Initialize_metrics_record()` and the name
 `create_eval_metrics_record()` are aliases of the same function.
 
+### Datasets, conditions, and source locations
+
+Result tables usually report one metric for several methods, datasets, and
+conditions. Each table value is read with its column header path ("COMPAS /
+Acc"), row label ("Ours"), group row, and caption, so a call can say which
+result it wants:
+
+```python
+from team.initialize_metrics_record_tool import initialize_metrics_record_with_sources
+
+result = initialize_metrics_record_with_sources(
+    "paper.pdf", ["Accuracy", "ΔDP"], row_label="Ours", dataset="COMPAS")
+result.values      # {"Accuracy": 65.8, "Demographic Parity": 0.02}
+result.sources     # {"Accuracy": {"page": 6, "table": "Table 2", "row": "Ours",
+                   #               "column": "COMPAS / Acc", "dataset": "COMPAS", ...}}
+result.unresolved  # why any value is None, e.g. "ambiguous: 65.8 and 84.9 ..."
+```
+
+A caption counts as naming a dataset only when no header, row label, or group
+row in the table names it ("Results on Adult and COMPAS" covers every column).
+
+`locations` maps a metric to where the paper reports it, as cited by the metric
+selector or an agent: a dict with any of `page`, `table`, `row`, `column`,
+`dataset`, `condition`, `quote`, and `value`, a `SourceLocation`, or a
+`MetricEvidence`. The value is then read directly from that table cell or
+quote. A `value` given with a location only chooses among the numbers found
+there; a number that does not appear in the paper is never stored. If the
+location is ambiguous or empty, the general crawl below is used.
+
+```python
+initialize_metrics_record("paper.pdf", ["Accuracy"], locations={
+    "Accuracy": {"table": "Table 2", "row": "Ours", "column": "Adult / Acc"}})
+```
+
+`create_eval_metrics_record` / `initialize_metrics_record` accept the same
+`dataset`, `condition`, and `locations` options and return only the values.
+Metric names are resolved through their spellings ("Acc (%)", "F1-score" →
+dictionary names); custom names are kept as given.
+
 ## Command line
 
 ```bash
@@ -55,8 +94,9 @@ The command prints JSON. Run it from the repository root.
 
 ## Selection rules and limits
 
-For each metric, the tool gathers candidate values from every section of the
-paper and ruled tables. It scores proximity to the metric name, direct
+For each metric, the tool first reads any cited location, then gathers
+candidate values from every section of the paper and from ruled and borderless
+tables. It scores proximity to the metric name, direct
 metric/value statements, result wording, references to the proposed method,
 table alignment, and repeated independent mentions. Baselines, citations,
 improvement amounts, and likely years or sample counts reduce a candidate's

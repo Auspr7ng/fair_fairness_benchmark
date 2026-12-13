@@ -1,7 +1,7 @@
 """Shared value-evidence representation, weights, and context cues."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 # Each feature's contribution can be overridden through the initializer.
 _NUMBER = r'[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?'
@@ -21,6 +21,8 @@ VALUE_WEIGHTS = {
     'year_or_count': -5.0,
     'delta': -5.0,            # improvement amount rather than absolute result
     'repeat_support': 2.0,    # logarithmic bonus for independent repetitions
+    'condition_match': 3.0,   # dataset/condition named in the header, row, group, or caption
+    'location_match': 8.0,    # value read at a caller-supplied source location
 }
 
 _RESULT = re.compile(r'\b(?:achiev\w*|obtain\w*|reach\w*|report\w*|yield\w*|scor\w*|measur\w*|evaluat\w*|record\w*|results?\s+(?:show|indicate|demonstrate))\b', re.I)
@@ -34,6 +36,8 @@ class _Evidence:
     score: float
     context: str
     features: tuple[str, ...]
+    # Where the value was read: page, table, row, column, dataset, quote, ...
+    source: dict = field(default_factory=dict, compare=False, hash=False)
 
 
 def _section_features(kind):

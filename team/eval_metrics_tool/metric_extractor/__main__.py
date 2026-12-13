@@ -3,7 +3,7 @@ import sys
 
 from team.eval_metrics_tool.metric_selector import select_metrics
 from team.eval_metrics_tool.pdf_reader import PDFReadError
-from team.eval_metrics_tool.section_selector import llm_text
+from team.eval_metrics_tool.section_selector import model_input
 
 from . import extract_paper
 
@@ -20,8 +20,8 @@ def main(argv=None) -> int:
     p.add_argument("--api-key", help="API key; prefer the provider's env var (OPENAI_API_KEY, ...)")
     p.add_argument("--no-llm", action="store_true", help="use only the dictionary ranking")
     p.add_argument("--show-section", action="store_true",
-                   help="print what the LLM is sent (the Experiments section, or the "
-                        "paper body if it has none) and exit")
+                   help="print exactly what the LLM is sent (the Experiments section, or the "
+                        "paper body if it has none, with page markers and tables) and exit")
     p.add_argument("--verbose", action="store_true",
                    help="also print the supporting sentence or table location; dictionary scores when available")
     args = p.parse_args(argv)
@@ -33,7 +33,7 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     if args.show_section:
-        print(llm_text(content))
+        print(model_input(content))
         return 0
     result = select_metrics(content, args.top_k, args.model, args.api_base,
                             args.api_key, use_llm=not args.no_llm)
@@ -51,6 +51,13 @@ def main(argv=None) -> int:
     else:
         for name in result.names:
             print(name)
+    if args.verbose:
+        for name, where in result.locations.items():
+            if where:
+                shown = ", ".join(f"{k}={v!r}" for k, v in where.items() if k != "quote")
+                print(f"  location of {name}: {shown}")
+        for r in result.rejections:
+            print(f"  rejected {r.name!r}: {r.reason} ({r.detail})")
     return 0
 
 
@@ -60,7 +67,11 @@ def _print_evidence(evidence):
             continue
         where=f"section={item.section}"
         if item.page is not None:
-            where+=f", page={item.page}, row={item.row}, column={item.column}"
+            where+=f", page={item.page}"
+        if item.table:
+            where+=f", table={item.table}"
+        if item.row is not None or item.column is not None:
+            where+=f", row={item.row}, column={item.column}"
         print(f"  evidence: {where}; {item.basis}; {item.text!r}")
 
 

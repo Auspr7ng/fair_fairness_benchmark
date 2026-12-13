@@ -81,13 +81,13 @@ and used by itself, for example
 
 | Tool | Input → output | Main functions |
 |---|---|---|
-| `pdf_reader/` | PDF file → text and tables of each page | `read_pdf` |
-| `section_splitter/` | Pages → `PaperContent`: sections, plus tables tagged by section | `build_paper`, `split_sections` |
-| `section_selector/` | `PaperContent` → the text sent to the LLM | `llm_text`, `experiments_section` |
-| `llm_metric_finder/` | Text → metric names from an LLM (model settings, provider call, reply parsing) | `ask_llm`, `resolve_model` |
-| `metric_matcher/` | String → metric mentions found with the dictionary | `find_metrics`, `normalize_metric` |
-| `metric_ranker/` | `PaperContent` → metrics scored by where they appear | `rank_metrics` |
-| `metric_selector/` | `PaperContent` → final names, their source, any fallback reason, and score evidence | `select_metrics` |
+| `pdf_reader/` | PDF file → text and tables of each page (ruled and borderless), with captions and header rows; table cells tied to their row label and column header | `read_pdf`, `table_cells` |
+| `section_splitter/` | Pages → `PaperContent`: sections, page offsets, plus tables tagged by the section they appear in | `build_paper`, `split_sections` |
+| `section_selector/` | `PaperContent` → the bounded, annotated text sent to the LLM | `model_input`, `llm_text`, `strip_bibliography` |
+| `llm_metric_finder/` | Text → metrics from an LLM, each with cited evidence and location | `ask_llm_detailed`, `ask_llm`, `resolve_model` |
+| `metric_matcher/` | String → metric mentions found with the dictionary, paper-defined abbreviations, and alternative spellings | `find_metrics`, `resolve_metric_name`, `learn_abbreviations` |
+| `metric_ranker/` | `PaperContent` → metrics scored by where they appear, plus every rejected mention and its reason | `analyze_metrics`, `rank_metrics` |
+| `metric_selector/` | `PaperContent` → final names, their source, evidence, verified locations, and rejection reasons | `select_metrics` |
 | `metric_extractor/` | PDF file → final names, by running all of the above; also the command line | `extract_eval_metrics`, `extract_paper` |
 
 ```text
@@ -102,41 +102,80 @@ LLM-or-dictionary decision used by the Python API, command line, and agent.
 LLM path:
 
 1. `pdf_reader` and `section_splitter` read the paper (below).
-2. `section_selector` chooses the text to send (`llm_text`). This is the Experiments section: the
-   text under headings that `section_splitter` classifies as Experiments / Results /
-   Evaluation (several such headings are joined). Many papers title their
-   experiments by topic instead ("5 Benchmarking Current Fairness Methods").
-   Without such a heading, every section except References is sent. If the
-   PDF has no text at all, the dictionary fallback is used.
-3. `llm_metric_finder` asks the model for a JSON array of the metrics the paper reports
-   and parses it, ignoring `<think>` blocks from reasoning models. It asks for
+2. `section_selector` builds the model input (`model_input`). It starts with the
+   Experiments section: the text under headings that `section_splitter` classifies
+   as results. Besides "Experiments" / "Results" / "Evaluation", these include
+   variants such as "Experimental Study", "Empirical Analysis", "Ablation Studies",
+   "Performance Comparison", letter-spaced small caps ("E XPERIMENTS"), and
+   numbered topic titles with a results word ("5 Benchmarking Current Fairness
+   Methods", "6 Additional Findings"). Without such a heading, the body is sent
+   minus References; Related Work keeps only lines about the paper's own results.
+   Then come every table outside References/Related Work, rendered with its
+   caption and column headers next to the values, and paragraphs elsewhere that
+   discuss a table. Bibliography-like runs of lines are removed wherever they
+   appear. `[page N]` and `[Section: ...]` markers let the model cite locations.
+   The input is capped at 40,000 characters (`EVAL_METRICS_MAX_CHARS` overrides); tables get up to
+   35% of that. If the PDF has no text at all, the dictionary fallback is used.
+3. `llm_metric_finder` asks the model for a JSON array of objects, one per metric:
+   its name, a verbatim quote, and where it is reported (page, table, row,
+   column, dataset, value). It parses the last usable array, ignoring `<think>`
+   blocks and example arrays; plain string arrays still work. An array with no
+   usable names is an error, so the dictionary fallback runs. It asks for
    temperature 0. Models that reject that setting (Claude 5, OpenAI reasoning
    models) run at their default instead of failing.
-4. `metric_selector` checks proposed names against accepted paper evidence,
-   including exact custom names outside the dictionary. It filters unsupported,
-   explicitly negated, other-work, and training-only-loss uses. If every name
-   is rejected, it explains why and falls back to the dictionary. Raw model
+4. `metric_selector` checks every proposal before rejecting it: (a) alternative
+   spellings ("Equalized Odds Difference (EOD) ↓" → EOD, Equalized Odds) and
+   abbreviations the paper defines against the dictionary ranking's evidence;
+   (b) the cited quote, looked up in the paper (exactly, or with 85% of its words
+   in one window) and checked with the same negation / other-work / training /
+   procedure rules; (c) the cited table and column. Each rejection keeps a reason
+   code (`negated`, `other_work`, `training_only`, `procedure`, `unconfirmed`,
+   `not_found`, `evidence_not_found`, ...) in `MetricSelection.rejections`. If every
+   name is rejected, it explains why and falls back to the dictionary. Raw model
    wording is retained for supported names; unsupported aliases are not silently
    changed into a different metric.
 
 Dictionary fallback:
 
-1. `pdf_reader` reads page text and tables with pdfplumber
-   (`page.extract_text()`, `page.extract_tables()`). The word gap is set
+1. `pdf_reader` reads page text with pdfplumber. The word gap is set
    relative to font size (`X_TOLERANCE_RATIO`), because pdfplumber's fixed
-   default glues words together in tightly set papers. `section_splitter` then splits the text into
-   sections by heading heuristics (Abstract, Introduction,
-   Related Work, Method, Experiments/Results/Evaluation, Conclusion,
-   References), and tags each table with the section its page mostly belongs to.
+   default glues words together in tightly set papers. Tables come from two
+   detectors: pdfplumber's grid detector for ruled tables, and an aligned-words
+   detector for borderless ("booktabs") tables: runs of lines whose words split
+   into columns at gaps wider than 0.9 font heights, with numbers in the body.
+   Each table keeps its caption ("Table 2: ..."), position, and header row count
+   (`PdfPage.table_info`). `table_cells` turns rows into cells that carry their
+   column header path ("Adult / Acc"), row labels, and group row, spreading
+   spanning headers across the columns they cover.
+   `section_splitter` then splits the text into sections by heading heuristics
+   (above, plus Related Work, Method, Conclusion, References, appendices).
+   Numbered subsections inherit their parent ("5.1 Model" under "5 Experiments"
+   stays results), and a numbered title that continues the numbering ("3 Fairness
+   Definitions" after "2 Related Work") starts a new section, so Related Work no
+   longer swallows the rest of the paper. Lines that repeat on three or more
+   pages (running heads) are never headings. Each table is tagged with the
+   section where its caption or first row appears in the page text.
    Unrecognised text falls into an "other" section.
 2. `metric_matcher` finds metric mentions using `metrics_dictionary.py`. Matches use
    word boundaries; when patterns overlap the longest wins ("Top-1 accuracy" is
    not also "Accuracy"). Short ambiguous acronyms (EM, IS, R2, AP, ...) are
    case-sensitive and count in running text only when a number follows
-   ("EM = 85.2"), or anywhere in a table.
-3. `metric_ranker` excludes clear negations, other-work claims, training-only
-   losses, and explicitly described background. Each accepted mention retains
-   its clause or table location in `MetricScore.evidence`. Reported-use evidence
+   ("EM = 85.2", "EM 85 on SQuAD"), or anywhere in a table. Abbreviations the
+   paper defines ("Statistical Parity Difference (SPD)") are learned and count
+   anywhere in that paper. Similar metrics stay distinct: AP vs mAP, IoU vs
+   mIoU, Top-1 error vs accuracy, TPR vs recall-style names.
+3. `metric_ranker` reads sentences (wrapped lines are joined and hyphenation
+   undone) and excludes clear negations, other-work claims (numbered and
+   author-year citations, "proposed by ..."), training-only uses (losses,
+   regularizers, constraints, fine-tuning), experimental procedure (tuning,
+   model selection, early stopping, thresholds), and explicitly described
+   background. A value shortly after a metric ("improves accuracy from 85.1 to
+   87.3") counts as reported use. A Title Case name outside the dictionary that
+   ends in a measurement word and is directly given a value ("Quantum
+   Consistency Index of 0.80") is a candidate too. `analyze_metrics` also returns
+   every rejected mention with its reason. Each accepted mention retains
+   its clause or table location (page, table label, row label, column header)
+   in `MetricScore.evidence`. Reported-use evidence
    sorts before unconfirmed background mentions; within each group, sort by
    weighted score and then name. `metric_selector` returns only candidates with
    `reported=True`, so repeated weak mentions cannot win or fill the result list.
@@ -161,8 +200,15 @@ so they need no network or key.
 
 `select_metrics(content, use_llm=False).evidence` maps returned names to
 `MetricEvidence` records. Each includes source text, matched wording, section,
-basis, and (for a detected table) page, row, and column. The same mapping is
-available for supported model results. `--verbose` prints this evidence.
+basis, and (for a detected table) page, table label, row and column indexes,
+row label, and column header. The same mapping is available for supported model
+results. `MetricSelection.locations` gives one verified location per name for
+the record initializer, and `MetricSelection.rejections` lists every rejected
+model name with its reason code, the spellings tried, and the model's cited
+evidence; `rejection_summary()` counts reasons. Set
+`EVAL_METRICS_REJECTION_LOG=/path/rejections.jsonl` to append each rejection as
+one JSON line, for finding recurring errors across papers. `--verbose` prints
+evidence, locations, and rejections; `--show-section` prints the exact model input.
 `rank_metrics` / `rank_pdf` also expose unconfirmed candidates for inspection;
 normal `extract_eval_metrics` output filters those candidates out.
 
@@ -196,21 +242,20 @@ they need no network, API key or local model. They also never read your `.env`.
 
 - The LLM path is only as good as the model. Small local models may miss
   metrics or list ones from other papers. Use `--show-section` to check what it saw.
-- When a paper has an Experiments heading, the LLM sees only that section.
-  Metrics reported only in the abstract, or in a separately titled results
-  section, are missed.
-- Without an Experiments heading, the LLM sees the whole body, Related Work
-  included. Small models may then list metrics from other papers.
-- Text is sent with no length limit. A whole-body fallback is often 50–90k
-  characters, which exceeds a small local model's context window (Ollama
-  defaults to a few thousand tokens).
+- When a paper has an Experiments heading, the LLM sees that section plus all
+  tables and table discussion. Metrics reported only in the abstract are missed.
+- Input is capped at 40,000 characters, which still exceeds the default context
+  window of small local models (Ollama defaults to a few thousand tokens); raise
+  the model's context or set `EVAL_METRICS_MAX_CHARS`. Long papers lose
+  their least important text first (context, then tail of the body).
 - Models that reject temperature 0 (Claude 5, OpenAI reasoning models) can
   return slightly different lists on different runs.
 
 - Scanned / image-only PDFs are not supported (no OCR); they yield `[]`.
 - Two-column layouts may scramble text order, which can break heading and caption detection.
-- Only ruled tables are detected (pdfplumber's default). Borderless
-  "booktabs"-style tables are missed as tables, though their text still counts as prose.
+- Borderless tables are found from word alignment. Tables beside two-column
+  prose, tables with very tight column gaps, and rotated tables can be missed or
+  split; their text still counts as prose. Multi-line cells become separate rows.
 - Table text also appears in the page text, so table mentions are partly counted twice.
 - Metrics referred to only by symbols or nonstandard names are missed.
 - Words like "precision" or "recall" in a non-metric sense can still slip through despite basic filters.
@@ -219,6 +264,10 @@ they need no network, API key or local model. They also never read your `.env`.
   context is an inference of reported use, not a guarantee. Inspect the cited
   evidence; a live model is still not independently verified by these rules.
 - Section detection is heading-regex based and imperfect; a missed "Related Work" heading means its metrics count.
+  Unnumbered topic headings are recognised only when they contain a strong
+  results word (experiment, results, evaluation, benchmark, findings, ablation).
+- Quote verification tolerates small differences (85% of words); a model that
+  paraphrases heavily will have its evidence rejected (`evidence_not_found`).
 
 ### Shared extraction decision
 
